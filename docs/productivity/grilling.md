@@ -2,7 +2,9 @@
 
 `grilling` is the interview loop that stress-tests a plan, a decision, or an idea before anyone acts on it. It maps the subject as a **design tree**: every decision branches into the decisions that hang off it, and interviews you branch by branch until no assumption stays unstated.
 
-It does not ask one question at a time, and it does not ask everything at once. Each **round** asks the whole **frontier**: every decision whose prerequisites are already settled, and nothing else. Two questions never share a round if one depends on the other; a question that hinges on an answer still open belongs to a later round. Your answers settle decisions, the frontier moves outward, and the next round asks what that unblocked. Thirteen questions typically land in about three rounds rather than thirteen.
+It does not ask one question at a time, and it does not ask everything at once. Each **round** asks up to four questions from the **frontier**: the decisions whose prerequisites are already settled, and nothing else. Two questions never share a round if one depends on the other; a question that hinges on an answer still open belongs to a later round. Your answers settle decisions, the frontier moves outward, and the next round asks what that unblocked. Thirteen questions typically land in three or four rounds rather than thirteen.
+
+It also keeps you oriented. The session opens by agreeing the **topics** the plan breaks into, every round opens with the design tree drawn out, and every question carries enough context to answer after you have forgotten the earlier discussion.
 
 ## When to reach for it
 
@@ -24,11 +26,23 @@ The skill rests on three ideas.
 
 The **design tree** is the model of the subject: decisions with decisions hanging off them. The **frontier** is the set of decisions whose prerequisites are all settled: the only questions the agent can ask yet. A **round** is one frontier, asked in full and answered in full.
 
-Inside a round every question arrives in a fixed shape: numbered and titled behind a `❓`, then the body, then any choices labelled `(a)`, `(b)`, `(c)` one per line, then the agent's recommended answer on a `➡️` line that opens with the label it is recommending. That is what makes a round answerable by number and letter ("1 yes, 2 (b), 3 no, here's why") instead of by quoting questions back. The format has one known rough edge: the recommendation sometimes argues *against* the question as it was worded, so agreeing with the recommendation means answering "no" to the question. When that happens, answer the recommendation and say so.
+Inside a round every question arrives in a fixed shape: numbered and titled behind a `❓`, then the body, then any choices labelled `(a)`, `(b)`, `(c)` one per line, then the agent's recommended answer on a `➡️` line that opens with the label it is recommending. That is what makes a round answerable by number and letter ("1 yes, 2 (b), 3 no, here's why") instead of by quoting questions back. Numbers run across the whole session, so Q7 always means the same question. The format has one known rough edge: the recommendation sometimes argues *against* the question as it was worded, so agreeing with the recommendation means answering "no" to the question. When that happens, answer the recommendation and say so.
 
 The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
 
 The frontier has one limit. The agent chooses it by judgement; it does not compute it from a graph. So it can put two questions in one round and only later find that one answer should have changed the other. The only guard is to tell it. That reopens the affected branch in the next round.
+
+## Topics, the tree view, and the tree file
+
+These exist so you never have to stop and ask what a question is about.
+
+| Piece | What it gives you |
+| --- | --- |
+| **Topics** | Before the first round the agent lists the features or areas the plan breaks into, and you confirm, rename, add or drop them. They are the first level of the design tree. A plan with one topic skips this. |
+| **Tree view** | Every round opens with the tree drawn as text: decided (with the answer), asked this round, waiting on another answer, not started. Each question's title repeats its place in the tree, as `Q3 · Billing › Proration`. |
+| **Context bullets** | Every question says what the decision is and where in the project it lands, plus, when they apply, a recap of the earlier answers it builds on, definitions of its terms, and the questions it unblocks. |
+| **Trade-offs** | Every option lists what you gain and what it costs, and the recommendation says whether the decision is a one-way door (hard to undo) or a two-way door, and what you give up by taking it. |
+| **Tree file** | Under [grill-with-docs](https://aihero.dev/skills-grill-with-docs), or when you ask for it, the agent also keeps the tree and a log of every decision in `.scratch/<feature>/grill-tree.md`, with a Mermaid diagram that VS Code and GitHub render. It survives `/compact` and new sessions. |
 
 ## What lives here and what lives in the wrappers
 
@@ -64,7 +78,7 @@ The confirmation gate exists for this. The skill is finished when you say the un
 That is a bug in the run, and it is the reason the skill's text separates facts from decisions. It happens most when another skill runs `grilling` to resolve a ticket, and the agent takes that task as permission to keep moving. The same constraint is why there is no async mode. People have asked for a variant that reads a GitHub issue and posts one consolidated decision memo, and that is a different skill, because a grilling session that nobody answers has produced the agent's opinion rather than yours.
 
 **Can I cap the number of questions?**
-No, and a cap is out of scope on purpose. Some plans need three questions and some need fifty; a fixed ceiling either truncates the hard case or feels arbitrary on the easy one. The intended control is plain language. Tell it to wrap up, or stop and accept the plan where it stands. If a session is running very long, the cause is usually that the scope was too big; break the work up and grill the pieces.
+Per round, it already is: four at most, because each question now carries context and trade-offs, and a longer round stops fitting on one screen. Four is also the most Claude Code's question picker takes at once. For the whole session there is no cap, on purpose. Some plans need three questions and some need fifty; a fixed ceiling either truncates the hard case or feels arbitrary on the easy one. The intended control is plain language. Tell it to wrap up, or stop and accept the plan where it stands. If a session is running very long, the cause is usually that the scope was too big; break the work up and grill the pieces.
 
 **I installed `grill-me` on its own and nothing happens.**
 `grill-me` is a one-line skill whose whole body is "run a `/grilling` session", so it needs this skill installed too. The same is true of `grill-with-docs`, which additionally needs [domain-modeling](https://aihero.dev/skills-domain-modeling). Installing the whole set avoids the problem; installing selectively means installing the primitives as well.
@@ -75,7 +89,9 @@ This is a real bug, still unfixed, and users report it across [harnesses](https:
 ## It's working if
 
 - A round arrives as a numbered list, each question's choices labelled `(a)`, `(b)`, `(c)` one per line and its recommendation on a separate `➡️` line naming the option it picks, so you can answer the whole round by number and letter.
-- Nothing in a round needs another question in the same round answered first.
+- You can answer a question without asking what it is about: the tree at the top shows where it sits, and its context bullets say what it decides and where.
+- Every choice shows what it costs, and every recommendation says what you give up.
+- No round has more than four questions, and nothing in a round needs another question in the same round answered first.
 - Later rounds ask things the first round could not have asked.
 - It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
 - It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
