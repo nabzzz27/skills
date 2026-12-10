@@ -13,8 +13,8 @@ set -euo pipefail
 # Claude Code is deliberately not a destination. It already loads this clone
 # as the `nabil-skills@skills-dir` plugin, so a per-skill symlink in
 # ~/.claude/skills would load each skill a second time under a bare name, and
-# Claude Code keeps the bare one: `nabil-skills:cte` stops resolving and only
-# `cte` works. The script removes any such symlink it finds.
+# Claude Code keeps the bare one: `nabil-skills:cte-adhd` stops resolving and
+# only `cte-adhd` works. The script removes any such symlink it finds.
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 DESTS=("$HOME/.agents/skills")

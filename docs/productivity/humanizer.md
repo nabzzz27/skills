@@ -13,7 +13,7 @@ You invoke this by typing `/humanizer`, and the agent won't reach for it on its 
 | A finished draft (a blog post, a PR body, a message) sounds like a chatbot wrote it | Type `/humanizer` and paste the text |
 | A file holds the prose you want cleaned up | Type `/humanizer` and name the file: only the prose changes, code and links stay as they are |
 | You want it to sound like you specifically | Paste a sample of your own writing along with the text |
-| The agent is about to explain something and you want it clear on the first pass | Use [cte](https://aihero.dev/skills-cte) instead |
+| The agent is about to explain something and you want it clear on the first pass | Use [cte-adhd](https://aihero.dev/skills-cte-adhd) instead |
 
 ## Tells, strongest first
 
@@ -55,5 +55,5 @@ If your writing sample uses dashes, the rewrite keeps them at about the same rat
 ## Where it fits
 
 `humanizer` is a reach-for-it-anytime standalone, used on a finished draft.
-Its nearest neighbour is [cte](https://aihero.dev/skills-cte), because `cte` shapes an explanation while it is written, and `humanizer` edits prose that already exists.
+Its nearest neighbour is [cte-adhd](https://aihero.dev/skills-cte-adhd), because `cte-adhd` shapes an explanation while it is written, and `humanizer` edits prose that already exists.
 When you're unsure which skill fits a moment, [ask-matt](https://aihero.dev/skills-ask-matt) routes you over the whole set.
