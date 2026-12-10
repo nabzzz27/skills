@@ -18,3 +18,5 @@ These are common instructions for Nabil's agents across all scenarios.
 - Apply that same high standard to engineering excellence: lint, test failures, and test flakiness.
   If you see one, even if it is not caused by what you are working on right now, still get it fixed.
 - Whenever you explain something to me, first call the Skill tool with `nabil-skills:cte` (Clear Technical English) and write the explanation by its rules.
+- When writing code comments, keep it short yet meaningful: explain why the code is the way it is, as if for a reader new to the project, and leave history, dates, decisions, and personal shorthand to commit messages.
+- When you change code, update or delete the comments around it.
