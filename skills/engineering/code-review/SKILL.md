@@ -35,10 +35,11 @@ Look for the originating spec, in this order:
 
 Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
 
-On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
+On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of code smells that applies even when a repo documents nothing. The first twelve are Fowler's (_Refactoring_, ch.3); the last five are structural checks for a change that works but leaves the code messier. Three rules bind it:
 
 - **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
 - **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
+- **Structure first.** Report structural smells (Missed Simplification, Bolted-on Special Case, Shotgun Surgery, Divergent Change, Sprawling File) before naming and local ones, and prefer a few high-conviction findings over a long list of minor ones.
 
 Each smell reads *what it is* → *how to fix*; match it against the diff:
 
@@ -54,6 +55,11 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+- **Missed Simplification**: the change works, but a different framing would delete whole branches, helpers, or layers rather than rearrange them. → name the reframing and what it deletes.
+- **Bolted-on Special Case**: a new one-off conditional, flag, or nullable mode inserted into an unrelated or already busy flow. → move the case behind its own abstraction, or reshape the model so the branch disappears.
+- **Reinvented Helper**: new code that does what an existing utility elsewhere in the repo already does (search outside the diff). → call the existing helper.
+- **Blurred Contract**: a cast, type-system escape (`any`, `unknown`, `# type: ignore`), needless optional, or silent fallback that hides what a boundary actually guarantees. → make the type or the boundary state the guarantee.
+- **Sprawling File**: the change pushes a file past the size the repo treats as healthy (about 1,000 lines when the repo documents no limit). → split out a focused module before adding to it.
 
 ### 4. Spawn both sub-agents in parallel
 
